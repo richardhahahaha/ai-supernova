@@ -13,7 +13,8 @@ import {
   Moon,
   Sun,
   Download,
-  RefreshCw
+  RefreshCw,
+  Building2
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme/ThemeContext'
 
@@ -47,6 +48,7 @@ export default function Navigation() {
 
   const navItems = [
     { href: '/', label: 'Dashboard', icon: Home },
+    { href: '/company', label: '公司', icon: Building2 },
     { href: '/missions', label: '任务', icon: List },
     { href: '/settings', label: '设置', icon: Settings },
     { href: '/logs', label: '日志', icon: FileText },
