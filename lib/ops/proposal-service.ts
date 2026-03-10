@@ -189,13 +189,13 @@ async function checkAgentDailyLimit(
   sb: SupabaseClient,
   agentId: string
 ): Promise<GateCheckResult> {
-  const dailyLimitPolicy = await getPolicy(sb, 'agent_daily_limit', { enabled: false });
+  const dailyLimitPolicy = await getPolicy(sb, 'agent_daily_limit', { enabled: false, limit: 50 });
 
   if (!dailyLimitPolicy.enabled) {
     return { ok: true };
   }
 
-  const limit = dailyLimitPolicy.limit || 50;
+  const limit = (dailyLimitPolicy as any).limit || 50;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -227,7 +227,7 @@ async function evaluateAutoApprove(
   sb: SupabaseClient,
   proposal: MissionProposal
 ): Promise<{ approved: boolean; reason?: string }> {
-  const autoApprovePolicy = await getPolicy(sb, 'auto_approve', { enabled: false });
+  const autoApprovePolicy = await getPolicy(sb, 'auto_approve', { enabled: false, allowed_step_kinds: [] });
 
   if (!autoApprovePolicy.enabled) {
     return {
@@ -236,7 +236,7 @@ async function evaluateAutoApprove(
     };
   }
 
-  const allowedStepKinds = autoApprovePolicy.allowed_step_kinds || [];
+  const allowedStepKinds = (autoApprovePolicy as any).allowed_step_kinds || [];
 
   // 检查所有步骤类型是否都在允许列表中
   for (const step of proposal.proposed_steps) {
