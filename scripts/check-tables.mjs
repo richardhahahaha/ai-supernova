@@ -1,8 +1,8 @@
 // 检查 Supabase 中的所有表
 import { createClient } from '@supabase/supabase-js';
 
-const url = 'https://uoylqilgbwoufdmwmsar.supabase.co';
-const key = 'process.env.SUPABASE_SERVICE_KEY';
+const url = process.env.SUPABASE_URL || 'https://uoylqilgbwoufdmwmsar.supabase.co';
+const key = process.env.SUPABASE_SERVICE_KEY;
 
 const sb = createClient(url, key);
 
