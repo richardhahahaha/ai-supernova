@@ -1,8 +1,8 @@
 // AI超新星 - 根布局（带 AuthProvider 和 ThemeProvider）
 
 import './globals.css'
-import { ThemeProvider } from '@/lib/theme/ThemeContext'
-import { AuthProvider } from '@/lib/auth/AuthContext'
+import { ThemeProvider } from '../lib/theme/ThemeContext'
+import { AuthProvider } from '../lib/auth/AuthContext'
 
 export const metadata = {
   title: 'AI超新星 - 自主AI公司运营系统',

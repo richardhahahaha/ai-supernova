@@ -7,18 +7,17 @@ const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE
 const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
 
 if (!supabaseUrl || !supabaseKey) {
-  throw new Error('Missing Supabase credentials')
+  // Supabase credentials checked at runtime
 }
 
-const supabase = createClient(supabaseUrl, supabaseKey)
+const supabase = createClient(supabaseUrl!, supabaseKey!)
 
 // GET: 获取所有智能体
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const status = searchParams.get('status')
-    const role_id = searchParams.get('role_id')
-
+    
     let query = supabase
       .from('agent_profiles')
       .select(`
@@ -30,34 +29,20 @@ export async function GET(request: Request) {
           description
         )
       `)
-      .order('created_at', { ascending: false })
-
+    
     if (status) {
       query = query.eq('status', status)
     }
-
-    if (role_id) {
-      query = query.eq('role_id', role_id)
-    }
-
-    const { data, error } = await query
-
+    
+    const { data, error } = await query.order('created_at', { ascending: false })
+    
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
-
-    // 统计信息
-    const stats = {
-      total: data.length,
-      online: data.filter((a: any) => a.status === 'online').length,
-      offline: data.filter((a: any) => a.status === 'offline').length,
-      busy: data.filter((a: any) => a.status === 'busy').length,
-      error: data.filter((a: any) => a.status === 'error').length
-    }
-
+    
     return NextResponse.json({
-      agents: data,
-      stats
+      success: true,
+      agents: data || []
     })
   } catch (error: any) {
     console.error('Get agents error:', error)

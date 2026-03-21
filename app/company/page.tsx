@@ -11,9 +11,12 @@ import {
   TrendingUp,
   AlertCircle,
   CheckCircle,
-  Clock
+  Clock,
+  Users2,
+  Settings2,
+  GitBranch
 } from 'lucide-react'
-import Navigation from '@/components/Navigation'
+import Navigation from '../../components/Navigation'
 
 interface CompanyOverview {
   organization: any
@@ -126,13 +129,52 @@ export default function CompanyPage() {
       
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             AI超新星软件公司
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mt-2">
             自主运行的AI软件公司 - 13个角色协作开发
           </p>
+        </div>
+
+        {/* Sub Navigation */}
+        <div className="flex gap-2 mb-8 flex-wrap">
+          <button
+            onClick={() => router.push('/company')}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg"
+          >
+            <Building2 className="w-4 h-4" />
+            概览
+          </button>
+          <button
+            onClick={() => router.push('/company/agents')}
+            className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+          >
+            <Users2 className="w-4 h-4" />
+            智能体
+          </button>
+          <button
+            onClick={() => router.push('/company/roles')}
+            className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+          >
+            <Settings2 className="w-4 h-4" />
+            角色
+          </button>
+          <button
+            onClick={() => router.push('/company/workflows')}
+            className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+          >
+            <GitBranch className="w-4 h-4" />
+            工作流程
+          </button>
+          <button
+            onClick={() => router.push('/company/submit')}
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+          >
+            <TrendingUp className="w-4 h-4" />
+            提交需求
+          </button>
         </div>
 
         {/* Stats Cards */}

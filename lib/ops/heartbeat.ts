@@ -8,6 +8,7 @@ import { processReactionQueue } from './reaction-processor';
 import { promoteInsights } from './insight-promoter';
 import { learnFromOutcomes } from './outcome-learner';
 import { recoverStaleSteps } from './step-recovery';
+import { processAssignedTasks } from './task-executor';
 
 /**
  * 执行心跳
@@ -78,6 +79,15 @@ export async function executeHeartbeat(sb: SupabaseClient): Promise<HeartbeatRes
     result.recovery = {
       stale_steps: recoveryResult.recovered,
       stale_conversations: 0, // TODO: 实现对话恢复
+    };
+
+    // 6. 执行已分配的任务（核心新增功能）
+    console.log('[Heartbeat] Processing assigned tasks...');
+    const taskResult = await processAssignedTasks(sb, 5);
+    (result as any).task_execution = {
+      processed: taskResult.processed,
+      succeeded: taskResult.succeeded,
+      failed: taskResult.failed,
     };
 
     result.duration_ms = Date.now() - startTime;

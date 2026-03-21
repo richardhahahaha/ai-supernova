@@ -1,0 +1,193 @@
+// AI超新星 - 自主开发工作流
+// 让智能体自动执行完整的开发流程
+
+import { NextResponse } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error('Missing Supabase credentials')
+}
+
+const supabase = createClient(supabaseUrl, supabaseKey)
+
+const OPENROUTER_API = 'https://openrouter.ai/api/v1'
+const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY
+
+// 开发工作流配置
+const DEVELOPMENT_WORKFLOW = {
+  'game-engine': {
+    agent: 'backend',
+    model: 'stepfun/step-3.5-flash:free',
+    task: `创建斗地主游戏引擎核心文件。
+
+要求：
+1. 实现完整的斗地主规则（54张牌，3个玩家，底牌）
+2. 发牌逻辑
+3. 叫地主逻辑
+4. 出牌规则验证（单张、对子、三张、顺子、炸弹等）
+5. 牌型比较算法
+6. TypeScript实现
+
+请创建文件: src/game-engine.ts`,
+    outputFiles: ['src/game-engine.ts']
+  },
+  'api-routes': {
+    agent: 'backend',
+    model: 'stepfun/step-3.5-flash:free',
+    task: `创建游戏API路由。
+
+要求：
+1. 创建房间 API
+2. 加入房间 API
+3. 出牌 API
+4. 游戏状态查询 API
+5. RESTful风格
+6. 错误处理
+
+请创建文件: app/api/game/room/route.ts, app/api/game/play/route.ts`,
+    outputFiles: ['app/api/game/room/route.ts', 'app/api/game/play/route.ts']
+  },
+  'frontend-ui': {
+    agent: 'frontend',
+    model: 'stepfun/step-3.5-flash:free',
+    task: `创建游戏界面。
+
+要求：
+1. 扑克牌UI组件
+2. 游戏房间界面
+3. 出牌交互
+4. 玩家信息显示
+5. React + TypeScript + Tailwind CSS
+
+请创建文件: app/game/page.tsx, components/PokerCard.tsx`,
+    outputFiles: ['app/game/page.tsx', 'components/PokerCard.tsx']
+  }
+}
+
+// 调用AI生成代码
+async function generateCode(model: string, task: string) {
+  const response = await fetch(`${OPENROUTER_API}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${OPENROUTER_KEY}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': 'https://ai-supernova.com'
+    },
+    body: JSON.stringify({
+      model: model,
+      messages: [
+        {
+          role: 'system',
+          content: `你是专业的软件工程师。请生成高质量、可运行的代码。
+输出格式：使用 \`\`\`tool:write 标记创建文件。
+示例：
+\`\`\`tool:write
+path: src/example.ts
+content:
+import React from 'react'
+...
+\`\`\``
+        },
+        { role: 'user', content: task }
+      ],
+      temperature: 0.7,
+      max_tokens: 4000
+    })
+  })
+
+  if (!response.ok) {
+    throw new Error(`AI API error: ${await response.text()}`)
+  }
+
+  const data = await response.json()
+  return data.choices[0].message.content
+}
+
+// 启动自主开发
+export async function POST(request: Request) {
+  try {
+    const body = await request.json()
+    const { projectId, workflow } = body
+
+    // 获取项目信息
+    const { data: project } = await supabase
+      .from('customer_requests')
+      .select('*')
+      .eq('id', projectId)
+      .single()
+
+    if (!project) {
+      return NextResponse.json({
+        error: 'Project not found'
+      }, { status: 404 })
+    }
+
+    // 选择工作流
+    const workflowConfig = DEVELOPMENT_WORKFLOW[workflow as keyof typeof DEVELOPMENT_WORKFLOW]
+    if (!workflowConfig) {
+      return NextResponse.json({
+        error: 'Invalid workflow',
+        available: Object.keys(DEVELOPMENT_WORKFLOW)
+      }, { status: 400 })
+    }
+
+    console.log(`[自主开发] 启动工作流: ${workflow}`)
+    console.log(`[自主开发] 任务: ${workflowConfig.task}`)
+
+    // 调用AI生成代码
+    const aiOutput = await generateCode(workflowConfig.model, workflowConfig.task)
+
+    // 记录到数据库
+    await supabase
+      .from('tasks')
+      .insert({
+        title: `自主开发: ${workflow}`,
+        description: workflowConfig.task,
+        status: 'in-progress',
+        priority: 'high',
+        metadata: {
+          type: 'autonomous_development',
+          workflow: workflow,
+          model: workflowConfig.model,
+          output: aiOutput,
+          project_id: projectId
+        }
+      })
+
+    return NextResponse.json({
+      success: true,
+      message: '自主开发工作流已启动',
+      workflow: workflow,
+      agent: workflowConfig.agent,
+      model: workflowConfig.model,
+      task: workflowConfig.task,
+      output: aiOutput,
+      expectedFiles: workflowConfig.outputFiles,
+      note: 'AI已生成代码建议，请查看output字段中的工具调用',
+      timestamp: new Date().toISOString()
+    })
+
+  } catch (error: any) {
+    console.error('Autonomous development error:', error)
+    return NextResponse.json({
+      error: error.message
+    }, { status: 500 })
+  }
+}
+
+// 查询可用工作流
+export async function GET() {
+  return NextResponse.json({
+    workflows: Object.entries(DEVELOPMENT_WORKFLOW).map(([key, config]) => ({
+      id: key,
+      agent: config.agent,
+      model: config.model,
+      task: config.task.substring(0, 100) + '...',
+      outputFiles: config.outputFiles
+    })),
+    total: Object.keys(DEVELOPMENT_WORKFLOW).length
+  })
+}

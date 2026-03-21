@@ -2,8 +2,8 @@
 // 路由：/api/ops/heartbeat
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseServer } from '@/lib/supabase/client';
-import { executeHeartbeat } from '@/lib/ops/heartbeat';
+import { getSupabaseServer } from '../../../../lib/supabase/client';
+import { executeHeartbeat } from '../../../../lib/ops/heartbeat';
 
 export async function POST(request: NextRequest) {
   try {
